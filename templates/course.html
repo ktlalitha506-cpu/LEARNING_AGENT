@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course_name }} - AI Learning Agent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .course-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 40px;
+        }
+        .course-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .course-progress {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .module-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .module-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .module-card:not(.locked):hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+        .module-header {
+            background: linear-gradient(135deg, #1a5f7a 0%, #2a7f9a 100%);
+            color: white;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .module-body {
+            padding: 20px;
+        }
+        .module-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-in-progress {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        .status-locked {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .module-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-module {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .btn-start {
+            background-color: #1a5f7a;
+            color: white;
+        }
+        .btn-start:hover {
+            background-color: #0f3d4f;
+        }
+        .btn-start:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .completion-info {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-radius: 10px;
+            color: #155724;
+            margin-bottom: 30px;
+        }
+        .completion-info h3 {
+            margin-bottom: 15px;
+        }
+        .btn-final-exam {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-final-exam:hover {
+            background-color: #218838;
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Course Hero -->
+    <div class="course-hero">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="back-link">
+                    <a href="/dashboard"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+                </div>
+                <div>
+                    <a href="/leaderboard?course_id={{ course_id }}" class="btn btn-sm btn-light" style="border: 1px solid rgba(255,255,255,0.6);">
+                        <i class="fas fa-trophy"></i> Course Leaderboard
+                    </a>
+                </div>
+            </div>
+            <h1 class="course-title">{{ course_name }}</h1>
+            <p>Complete all modules to unlock the final exam</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Progress Section -->
+        <div class="course-progress">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Course Progress</h4>
+                <span class="badge bg-primary">{{ completion_percentage }}%</span>
+            </div>
+            <div class="progress" style="height: 30px;">
+                <div class="progress-bar" role="progressbar" data-completion="{{ completion_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ completion_percentage }}" style="width: 0%;">
+                    {{ completion_percentage }}%
+                </div>
+            </div>
+            <small class="text-muted mt-2">{{ modules|length }} modules in this course</small>
+        </div>
+
+        <!-- All Modules Completed Message -->
+        {% if all_completed %}
+            <div class="completion-info">
+                <h3>🎉 Congratulations!</h3>
+                <p>You have completed all modules. You are now eligible to take the final exam.</p>
+                <a href="/final-exam/{{ course_id }}" class="btn-final-exam">
+                    <i class="fas fa-clipboard-list"></i> Take Final Exam
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Modules Grid -->
+        <div class="modules-grid">
+            {% for module in modules %}
+                {% set module_progress = progress[loop.index0] %}
+                <div class="module-card {% if not module_progress.completed and loop.index0 > 0 and not progress[loop.index0-1].completed %}locked{% endif %}">
+                    <div class="module-header">
+                        Module {{ loop.index }}: {{ module['module_name'] }}
+                    </div>
+                    <div class="module-body">
+                        <div class="module-status">
+                            <span>Status</span>
+                            {% if module_progress.completed %}
+                                <span class="status-badge status-completed"><i class="fas fa-check"></i> Completed</span>
+                            {% elif loop.index0 > 0 and not progress[loop.index0-1].completed %}
+                                <span class="status-badge status-locked">Locked</span>
+                            {% else %}
+                                <span class="status-badge status-in-progress">In Progress</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="module-status">
+                            <span>Task</span>
+                            {% if module_progress.task_completed %}
+                                <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                            {% else %}
+                                <i class="far fa-circle" style="color: #ccc;"></i>
+                            {% endif %}
+                        </div>
+
+                        <div class="module-status">
+                            <span>Quiz</span>
+                            {% if module_progress.quiz_completed %}
+                                <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                            {% else %}
+                                <i class="far fa-circle" style="color: #ccc;"></i>
+                            {% endif %}
+                        </div>
+
+                        <div class="module-actions" style="margin-top: 15px;">
+                            {% if loop.index0 == 0 or progress[loop.index0-1].completed %}
+                                <a href="/module/{{ module['id'] }}" class="btn-module btn-start">Start</a>
+                            {% else %}
+                                <button class="btn-module btn-start" disabled>Locked</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var bar = document.querySelector('.progress-bar[data-completion]');
+            if (bar) {
+                var pct = parseInt(bar.dataset.completion, 10);
+                if (!isNaN(pct)) {
+                    bar.style.width = pct + '%';
+                }
+            }
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

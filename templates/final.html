@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Exam - AI Learning Agent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .navbar-brand {
+            color: white !important;
+        }
+        .exam-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .exam-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .exam-header h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .exam-info {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+        }
+        .question-card {
+            background: #fafafa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .exam-instructions {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .exam-instructions h4 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        .exam-instructions ul {
+            margin-bottom: 0;
+        }
+        .exam-instructions li {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        .btn-submit-exam {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .btn-submit-exam:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .result-modal.show {
+            display: flex;
+        }
+        .result-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .result-pass {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+        .result-fail {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .result-score {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .result-message {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        .btn-result {
+            background-color: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-download-cert {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">🎓 AI Learning Agent</a>
+        </div>
+    </nav>
+
+    <div class="exam-container">
+        <div class="back-link">
+            <a href="/course/{{ course_id }}"><i class="fas fa-arrow-left"></i> Back to Course</a>
+        </div>
+
+        <div class="exam-header">
+            <h1>Final Exam</h1>
+            <p>{{ course_name }}</p>
+            <p style="opacity: 0.9; margin: 10px 0 0 0;">Complete this exam to earn your certification</p>
+        </div>
+
+        <!-- Exam Instructions -->
+        <div class="exam-instructions">
+            <h4><i class="fas fa-info-circle"></i> Exam Instructions</h4>
+            <ul>
+                <li>Answer all {{ total_questions }} questions</li>
+                <li>Each question is based on the course content you learned</li>
+                <li>Pass score is 60%</li>
+                <li>You can review your answers before submitting</li>
+                <li>Once submitted, you cannot change your answers</li>
+                <li>If you pass, you will receive a certificate</li>
+            </ul>
+        </div>
+
+        <!-- Exam Info -->
+        <div class="exam-info">
+            <strong>Total Questions:</strong> {{ total_questions }} <br>
+            <strong>Pass Score:</strong> 60% (Minimum {{ (total_questions * 0.6)|int }} correct answers)
+        </div>
+
+        <!-- Questions Form -->
+        <form id="exam-form">
+            {% for question in questions %}
+                <div class="question-card">
+                    <div class="question-number">Question {{ loop.index }} of {{ total_questions }}</div>
+                    <div class="question-text">{{ question['question'] }}</div>
+                    <div class="form-group">
+                        <input 
+                            type="text" 
+                            name="answer_{{ question['id'] }}" 
+                            id="answer_{{ question['id'] }}"
+                            placeholder="Type your answer here..."
+                            data-question-id="{{ question['id'] }}"
+                        >
+                        <small class="text-muted">Based on: {{ question['module'] }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <button type="button" class="btn-submit-exam" onclick="submitExam()">
+                <i class="fas fa-check-circle"></i> Submit Exam
+            </button>
+        </form>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="result-modal">
+        <div class="result-content" id="result-content"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function submitExam() {
+            // Collect all answers
+            const answers = {};
+            const inputs = document.querySelectorAll('input[name^="answer_"]');
+            
+            let allAnswered = true;
+            inputs.forEach(input => {
+                const questionId = input.getAttribute('data-question-id');
+                const answer = input.value.trim();
+                
+                if (!answer) {
+                    allAnswered = false;
+                }
+                answers[questionId] = answer;
+            });
+
+            if (!allAnswered) {
+                alert('Please answer all questions before submitting');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to submit the exam? You cannot change your answers after submission.')) {
+                return;
+            }
+
+            // Submit exam
+            fetch(`/submit-final-exam/{{ course_id }}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ answers: answers })
+            })
+            .then(response => response.json())
+            .then(data => {
+                showResult(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting exam');
+            });
+        }
+
+        function showResult(data) {
+            const modal = document.getElementById('resultModal');
+            const content = document.getElementById('result-content');
+            
+            const categoryClass = data.passed ? 'result-pass' : 'result-fail';
+            const icon = data.passed ? '🎉' : '📊';
+            const btnText = data.passed ? 'Download Certificate' : 'Try Again';
+            
+            let html = `
+                <div class="${categoryClass}">
+                    <div class="result-icon">${icon}</div>
+                    <h2>${data.passed ? 'Congratulations!' : 'Exam Complete'}</h2>
+                    <div class="result-score">${data.score}%</div>
+                    <div class="result-message">${data.message}</div>
+            `;
+            
+            if (data.passed && data.certificate) {
+                html += `
+                    <a href="/certificate/{{ course_id }}" class="btn-download-cert">
+                        <i class="fas fa-download"></i> Download Certificate
+                    </a>
+                `;
+            }
+            
+            html += `
+                    <a href="/course/{{ course_id }}" class="btn-result" style="margin-top: 10px;">
+                        Back to Course
+                    </a>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+            modal.classList.add('show');
+        }
+    </script>
+</body>
+</html>

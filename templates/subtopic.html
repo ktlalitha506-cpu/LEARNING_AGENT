@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - AI Learning Agent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+        }
+        .subtopic-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .subtopic-title {
+            color: #1a5f7a;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            color: #333;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        .content-text {
+            color: #555;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .task-section {
+            background-color: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .timer {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .timer.warning {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+        }
+        .quiz-section {
+            background-color: #fffbf0;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input[type="radio"] {
+            width: auto;
+            height: auto;
+            margin-right: 0.75rem;
+            padding: 0;
+            border: none;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+        .status-done {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-pending {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        .progress-indicator {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">🎓 AI Learning Agent</a>
+        </div>
+    </nav>
+
+    <div class="subtopic-container">
+        <div class="back-link">
+            <a href="/module/{{ module_id }}"><i class="fas fa-arrow-left"></i> Back to Module</a>
+        </div>
+
+        <h1 class="subtopic-title">{{ title }}</h1>
+
+        <!-- Progress Indicator -->
+        <div class="progress-indicator">
+            <span id="task-status" class="status-badge status-pending"><i class="fas fa-circle"></i> Task Pending</span>
+            <span id="quiz-status" class="status-badge status-pending"><i class="fas fa-circle"></i> Quiz Pending</span>
+        </div>
+
+        <!-- Learning Content -->
+        <div class="section">
+            <h2 class="section-title">📚 Learning Content</h2>
+            <div class="content-text">{{ content }}</div>
+        </div>
+
+        <!-- Task Section -->
+        <div class="section task-section">
+            <h2 class="section-title">✅ Task</h2>
+            <p style="margin: 15px 0;">{{ task }}</p>
+            
+            <div class="form-group">
+                <label for="task-answer">Your Answer:</label>
+                <textarea id="task-answer" rows="4" placeholder="Write your answer here..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="task-file">Upload Screenshot (optional):</label>
+                <input type="file" id="task-file" accept="image/*">
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button class="btn-submit" onclick="submitTask()"><i class="fas fa-check"></i> Submit Task</button>
+                <div class="timer" id="timer-display">⏱️ 05:00</div>
+            </div>
+
+            <div id="task-messages"></div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="section quiz-section">
+            <h2 class="section-title">❓ Quiz</h2>
+            <p style="margin: 15px 0; font-weight: bold;">{{ quiz_question }}</p>
+
+            {% if quiz_options and quiz_options|length > 0 %}
+            <div class="form-group">
+                <label>Select an option:</label>
+                {% for opt in quiz_options %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="quiz-option" id="opt{{ loop.index }}" value="{{ opt }}">
+                        <label class="form-check-label" for="opt{{ loop.index }}">{{ opt }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label for="quiz-answer">Your Answer:</label>
+                <input type="text" id="quiz-answer" placeholder="Type your answer...">
+            </div>
+        {% endif %}
+
+            <button class="btn-submit" onclick="submitQuiz()"><i class="fas fa-check"></i> Submit Quiz</button>
+            <input type="hidden" id="subtopic-id" value="{{ subtopic_id }}">
+
+            <div id="quiz-messages"></div>
+
+            <!-- Debug: show correct answer to help verify options -->
+            <div style="margin-top: 10px; font-size: 13px; color: #555;">
+                <button type="button" class="btn btn-link p-0" style="font-size: 13px;" onclick="document.getElementById('debug-answer').classList.toggle('d-none')">Show correct answer</button>
+                <div id="debug-answer" class="d-none" style="margin-top: 8px;">Correct answer: <strong>{{ quiz_answer }}</strong></div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div style="margin-top: 40px; text-align: center;">
+            <a href="/module/{{ module_id }}" class="btn-secondary" style="display: inline-block; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Back to Module
+            </a>
+            <a href="/course/{{ course_id }}" class="btn-secondary" style="display: inline-block; text-decoration: none; margin-left: 10px;">
+                <i class="fas fa-book"></i> Back to Course
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='timer.js') }}"></script>
+    <script>
+        let timeLeft = 300; // 5 minutes in seconds
+        let taskSubmitted = false;
+        let quizSubmitted = false;
+        const correctAnswer = "{{ quiz_answer }}".toLowerCase();
+
+        function initTimer() {
+            const timerDisplay = document.getElementById('timer-display');
+            
+            setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                timerDisplay.innerHTML = `⏱️ ${timeStr}`;
+                
+                if (timeLeft < 60) {
+                    timerDisplay.classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    timerDisplay.innerHTML = '⏱️ Time Up!';
+                    document.getElementById('task-answer').disabled = true;
+                }
+            }, 1000);
+        }
+
+        function submitTask() {
+            if (taskSubmitted) {
+                alert('Task already submitted');
+                return;
+            }
+
+            const answerEl = document.getElementById('task-answer');
+            const answer = answerEl.value.trim();
+            if (!answer) {
+                alert('Please write your answer');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('answer', answer);
+            const fileInput = document.getElementById('task-file');
+            if (fileInput && fileInput.files.length > 0) {
+                formData.append('task_file', fileInput.files[0]);
+            }
+
+            // Mark task as completed
+            fetch(`/submit-task/{{ module_id }}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    taskSubmitted = true;
+                    document.getElementById('task-status').innerHTML = '<i class="fas fa-check-circle"></i> Task Completed';
+                    document.getElementById('task-status').classList.remove('status-pending');
+                    document.getElementById('task-status').classList.add('status-done');
+                    
+                    const msgDiv = document.getElementById('task-messages');
+                    msgDiv.innerHTML = '<div class="alert-success"><i class="fas fa-check"></i> Task submitted successfully!</div>';
+                    answerEl.disabled = true;
+                    if (fileInput) fileInput.disabled = true;
+                } else {
+                    const msgDiv = document.getElementById('task-messages');
+                    msgDiv.innerHTML = `<div class="alert-danger"><i class="fas fa-times"></i> ${data.message}</div>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting task');
+            });
+        }
+
+        function submitQuiz() {
+            if (quizSubmitted) {
+                alert('Quiz already submitted');
+                return;
+            }
+
+            let answer = '';
+            if (document.querySelector('input[name="quiz-option"]')) {
+                const selected = document.querySelector('input[name="quiz-option"]:checked');
+                if (selected) {
+                    answer = selected.value.trim().toLowerCase();
+                }
+            } else {
+                answer = document.getElementById('quiz-answer').value.trim().toLowerCase();
+            }
+            if (!answer) {
+                alert('Please provide an answer');
+                return;
+            }
+
+            // Submit quiz
+            const formData = new FormData();
+            formData.append('answer', answer);
+
+            const subtopicId = document.getElementById('subtopic-id').value;
+            fetch(`/submit-quiz/${subtopicId}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                quizSubmitted = true;
+                const msgDiv = document.getElementById('quiz-messages');
+                
+                if (data.correct) {
+                    document.getElementById('quiz-status').innerHTML = '<i class="fas fa-check-circle"></i> Quiz Passed';
+                    document.getElementById('quiz-status').classList.remove('status-pending');
+                    document.getElementById('quiz-status').classList.add('status-done');
+                    
+                    msgDiv.innerHTML = `<div class="alert-success"><i class="fas fa-check"></i> ${data.message}</div>`;
+                } else {
+                    msgDiv.innerHTML = `<div class="alert-danger"><i class="fas fa-times"></i> ${data.message}</div>`;
+                }
+                
+                document.getElementById('quiz-answer').disabled = true;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting quiz');
+            });
+        }
+
+        // Initialize timer on page load
+        window.addEventListener('load', () => {
+            initTimer();
+        });
+    </script>
+</body>
+</html>
+
+</script>
+</body>
+
+</html>
